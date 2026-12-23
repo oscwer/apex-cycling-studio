@@ -54,6 +54,10 @@ shopify theme dev --store apex-cycling-studio.myshopify.com
 
 https://apex-cycling-studio.myshopify.com/
 
+## Documentation
+
+- [Product data model](docs/product-data.md)
+
 ## Credits
 
 Based on the open-source Shopify Skeleton Theme (MIT).
