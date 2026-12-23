@@ -15,6 +15,14 @@
   <h1>{{ product.title }}</h1>
   <p>{{ product.price | money }}</p>
   <p>{{ product.description }}</p>
+  {% assign min_temp = product.metafields.custom.min_temperature.value %}
+  {% assign max_temp = product.metafields.custom.max_temperature.value %}
+
+  {% if min_temp != blank and max_temp != blank %}
+    <p class="product-temperature">
+      Recommended temperature: {{ min_temp }}–{{ max_temp }} °C
+    </p>
+  {% endif %}
 </div>
 
 <div class="product-form">
