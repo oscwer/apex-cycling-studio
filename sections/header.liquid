@@ -1,54 +1,149 @@
-<header>
-  <h2 class="header__title">
-    {{ shop.name | link_to: routes.root_url }}
-  </h2>
+<header class="apex-header">
+  <a
+    class="apex-header__brand"
+    href="{{ routes.root_url }}"
+    aria-label="{{ shop.name | escape }} – Home"
+  >
+    <span class="apex-header__logo">APEX</span>
+    <span class="apex-header__tagline">Cycling Studio</span>
+  </a>
 
-  <div class="header__menu">
+  <nav class="apex-header__menu" aria-label="Main navigation">
     {% for link in section.settings.menu.links %}
-      {{ link.title | link_to: link.url }}
+      <a
+        href="{{ link.url }}"
+        {% if link.current %}
+          aria-current="page"
+        {% endif %}
+      >
+        {{ link.title | escape }}
+      </a>
     {% endfor %}
-  </div>
+  </nav>
 
-  <div class="header__icons">
+  <div class="apex-header__icons">
     {% if shop.customer_accounts_enabled %}
-      {{ 'icon-account.svg' | inline_asset_content | link_to: routes.account_url }}
+      <a href="{{ routes.account_url }}" aria-label="My account">
+        {{ 'icon-account.svg' | inline_asset_content }}
+      </a>
     {% endif %}
 
-    <a href="{{ routes.cart_url }}">
+    <a href="{{ routes.cart_url }}" aria-label="Shopping cart">
+      {{ 'icon-cart.svg' | inline_asset_content }}
+
       {% if cart.item_count > 0 %}
         <sup>{{ cart.item_count }}</sup>
       {% endif %}
-
-      {{ 'icon-cart.svg' | inline_asset_content }}
     </a>
   </div>
 </header>
 
 {% stylesheet %}
-  header {
-    height: 5rem;
+  .apex-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 24px;
+    min-height: 88px;
+    padding: 18px 0;
+  }
+
+  .apex-header a {
+    color: #151515;
+    text-decoration: none;
+  }
+
+  .apex-header__brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-self: start;
+  }
+
+  .apex-header__logo {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    line-height: 1;
+  }
+
+  .apex-header__tagline {
+    margin-top: 6px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+  }
+
+  .apex-header__menu {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
+    gap: 28px;
   }
-  header a {
-    position: relative;
-    text-decoration: none;
-    color: var(--color-foreground);
+
+  .apex-header__menu a {
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 0;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s ease;
   }
-  header a sup {
-    position: absolute;
-    left: 100%;
-    overflow: hidden;
-    max-width: var(--page-margin);
+
+  .apex-header__menu a:hover,
+  .apex-header__menu a[aria-current="page"] {
+    border-bottom-color: #151515;
   }
-  header svg {
-    width: 2rem;
-  }
-  header .header__menu,
-  header .header__icons {
+
+  .apex-header__icons {
     display: flex;
-    gap: 1rem;
+    align-items: center;
+    justify-self: end;
+    gap: 18px;
+  }
+
+  .apex-header__icons a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .apex-header__icons svg {
+    width: 26px;
+  }
+
+  .apex-header__icons sup {
+    position: absolute;
+    top: 0;
+    right: 0;
+    font-size: 10px;
+  }
+
+  @media (max-width: 1000px) {
+    .apex-header {
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+    }
+
+    .apex-header__menu {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      padding-top: 12px;
+      border-top: 1px solid #d4cabc;
+    }
+
+    .apex-header__icons {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .apex-header__logo {
+      font-size: 26px;
+    }
   }
 {% endstylesheet %}
 
