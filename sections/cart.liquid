@@ -1,33 +1,253 @@
-{% comment %}
-  This section is used in the cart template to render /cart page with an
-  overview of the items in customer's cart.
+<section class="apex-cart">
+  <h1>Your bag.</h1>
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/cart
-{% endcomment %}
+  {% if cart.item_count > 0 %}
+    <p class="apex-cart__count">
+      {{ cart.item_count }} items
+    </p>
 
-<h1>{{ 'cart.title' | t }}</h1>
+    <form action="{{ routes.cart_url }}" method="post">
+      <div class="apex-cart__items">
+        {% for item in cart.items %}
+          <article class="apex-cart__item">
+            <div class="apex-cart__image">
+              {% if item.image %}
+                {% render 'image',
+                  image: item.image,
+                  url: item.url,
+                  width: 240
+                %}
+              {% else %}
+                {{ 'product-1' | placeholder_svg_tag }}
+              {% endif %}
+            </div>
 
-<form action="{{ routes.cart_url }}" method="post">
-  <table>
-    {% for item in cart.items %}
-      <tr>
-        <td>
-          {% render 'image', image: item.image, url: item.url %}
-        </td>
-        <td>
-          <p>{{ item.product.title }}</p>
-          {{ 'cart.remove' | t | link_to: item.url_to_remove }}
-        </td>
-        <td>
-          <input type="text" name="updates[]" value="{{ item.quantity }}">
-          <input type="submit" value="{{ 'cart.update' | t }}">
-        </td>
-      </tr>
-    {% endfor %}
-  </table>
+            <div class="apex-cart__details">
+              <a href="{{ item.url }}">
+                {{ item.product.title | escape }}
+              </a>
 
-  <input type="submit" name="checkout" value="{{ 'cart.checkout' | t }}">
-</form>
+              {% unless item.product.has_only_default_variant %}
+                <p>Size: {{ item.variant.title | escape }}</p>
+              {% endunless %}
+
+              <label for="CartQuantity-{{ forloop.index }}">
+                Quantity
+              </label>
+
+              <input
+                id="CartQuantity-{{ forloop.index }}"
+                type="number"
+                name="updates[]"
+                value="{{ item.quantity }}"
+                min="0"
+                required
+              >
+
+              <a
+                class="apex-cart__remove"
+                href="{{ item.url_to_remove }}"
+              >
+                Remove
+              </a>
+            </div>
+
+            <p class="apex-cart__price">
+              {{ item.final_line_price | money }}
+            </p>
+          </article>
+        {% endfor %}
+      </div>
+
+      <div class="apex-cart__summary">
+        <div class="apex-cart__total">
+          <span>Subtotal</span>
+          <strong>{{ cart.total_price | money }}</strong>
+        </div>
+
+        <p>Shipping calculated at checkout.</p>
+
+        <button
+          type="submit"
+          name="update"
+          class="apex-cart__button apex-cart__button--secondary"
+        >
+          Update bag
+        </button>
+
+        <button
+          type="submit"
+          name="checkout"
+          class="apex-cart__button"
+        >
+          Checkout
+        </button>
+      </div>
+    </form>
+  {% else %}
+    <div class="apex-cart__empty">
+      <h2>Your bag is empty.</h2>
+      <p>Find your next cycling essentials.</p>
+    </div>
+  {% endif %}
+
+  <a
+    class="apex-cart__continue"
+    href="{{ routes.all_products_collection_url }}"
+  >
+    Continue shopping
+  </a>
+</section>
+
+{% stylesheet %}
+  .apex-cart {
+    max-width: 1000px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 48px 0 80px;
+  }
+
+  .apex-cart h1 {
+    font-size: clamp(32px, 4vw, 56px);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .apex-cart__count {
+    margin-top: 12px;
+    color: #626262;
+    font-size: 14px;
+  }
+
+  .apex-cart__items {
+    margin: 32px 0;
+  }
+
+  .apex-cart__item {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr) auto;
+    gap: 24px;
+    align-items: start;
+    padding: 24px 0;
+    border-bottom: 1px solid #d4cabc;
+  }
+
+  .apex-cart__image {
+    background-color: #f5f4f0;
+  }
+
+  .apex-cart__details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .apex-cart__details a {
+    color: #151515;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .apex-cart__details p,
+  .apex-cart__details label {
+    font-size: 13px;
+    color: #626262;
+  }
+
+  .apex-cart__details input {
+    width: 80px;
+    min-height: 40px;
+    padding: 8px;
+    border: 1px solid #d4cabc;
+    border-radius: 0;
+  }
+
+  .apex-cart__details .apex-cart__remove {
+    font-size: 12px;
+    text-decoration: underline;
+    color: #626262;
+  }
+
+  .apex-cart__price {
+    font-size: 15px;
+  }
+
+  .apex-cart__summary {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 440px;
+    margin-left: auto;
+    padding: 28px;
+    background-color: #f5f4f0;
+  }
+
+  .apex-cart__total {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 20px;
+  }
+
+  .apex-cart__summary p {
+    color: #626262;
+    font-size: 13px;
+  }
+
+  .apex-cart__button {
+    padding: 16px 24px;
+    background-color: #151515;
+    color: #ffffff;
+    border: 1px solid #151515;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .apex-cart__button--secondary {
+    background-color: transparent;
+    color: #151515;
+  }
+
+  .apex-cart__button:hover {
+    opacity: 0.85;
+  }
+
+  .apex-cart__empty {
+    padding: 48px 0;
+    text-align: center;
+  }
+
+  .apex-cart__empty p {
+    margin-top: 12px;
+    color: #626262;
+  }
+
+  .apex-cart__continue {
+    display: block;
+    margin-top: 32px;
+    text-align: center;
+    color: #151515;
+    text-underline-offset: 4px;
+  }
+
+  @media (max-width: 600px) {
+    .apex-cart__item {
+      grid-template-columns: 80px minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .apex-cart__price {
+      grid-column: 2;
+    }
+
+    .apex-cart__summary {
+      max-width: none;
+      padding: 20px;
+    }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
