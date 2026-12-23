@@ -11,7 +11,13 @@
   "sections": {
     "main": {
       "type": "apex-hero",
-      "settings": {}
+      "settings": {
+        "hero_image": "shopify://shop_images/oscar-aguilar-elias-B5p9If-Xic8-unsplash.jpg",
+        "heading": "Designed for the road ahead.",
+        "description": "Premium cycling apparel for those who find freedom in motion.",
+        "button_label": "Explore the collection",
+        "button_link": ""
+      }
     }
   },
   "order": [
