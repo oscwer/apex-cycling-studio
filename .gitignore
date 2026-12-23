@@ -15,3 +15,8 @@ node_modules/
 ## Release files
 release
 *.zip
+
+# Environment variables
+.env
+.env.*
+!.env.example
