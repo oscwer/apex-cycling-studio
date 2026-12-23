@@ -1,0 +1,116 @@
+{% assign featured_collection = section.settings.collection %}
+
+<section class="apex-featured">
+  <span class="apex-featured__eyebrow">
+    The APEX Collection
+  </span>
+
+  <div class="apex-featured__heading">
+    <h2>{{ section.settings.heading | escape }}</h2>
+
+    {% if featured_collection != blank %}
+      <a href="{{ featured_collection.url }}">
+        View all
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="apex-featured__grid">
+    {% if featured_collection != blank %}
+      {% for product in featured_collection.products
+        limit: section.settings.products_to_show
+      %}
+        {% render 'product-card', product: product %}
+      {% else %}
+        <p>No products found.</p>
+      {% endfor %}
+    {% else %}
+      <p>Select a collection in the theme editor.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .apex-featured {
+    padding: 64px 0 80px;
+  }
+
+  .apex-featured__eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: #626262;
+  }
+
+  .apex-featured__heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 12px;
+    margin-bottom: 32px;
+  }
+
+  .apex-featured__heading h2 {
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .apex-featured__heading a {
+    color: #151515;
+    font-size: 14px;
+    text-underline-offset: 5px;
+  }
+
+  .apex-featured__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+
+  @media (max-width: 800px) {
+    .apex-featured {
+      padding: 40px 0;
+    }
+
+    .apex-featured__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 12px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "APEX Featured Collection",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Essentials for the road."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Number of products",
+      "min": 3,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    }
+  ],
+  "presets": [
+    {
+      "name": "APEX Featured Collection"
+    }
+  ]
+}
+{% endschema %}

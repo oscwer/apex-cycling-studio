@@ -18,9 +18,19 @@
         "button_label": "Explore the collection",
         "button_link": ""
       }
+    },
+    "apex_featured_collection_Vxt3yb": {
+      "type": "apex-featured-collection",
+      "name": "APEX Featured Collection",
+      "settings": {
+        "heading": "Essentials for the road.",
+        "collection": "ride-kit",
+        "products_to_show": 3
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "apex_featured_collection_Vxt3yb"
   ]
 }
