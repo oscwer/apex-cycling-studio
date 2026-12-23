@@ -1,53 +1,237 @@
-{% comment %}
-  This section is used in the product template to render product page with
-  media, content, and add-to-cart form.
+{% assign min_temp = product.metafields.custom.min_temperature.value %}
+{% assign max_temp = product.metafields.custom.max_temperature.value %}
+{% assign current_variant = product.selected_or_first_available_variant %}
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/product
-{% endcomment %}
+<section class="apex-product">
+  <div class="apex-product__gallery">
+    {% for image in product.images %}
+      {% render 'image',
+        class: 'apex-product__image',
+        image: image,
+        width: 1200
+      %}
+    {% else %}
+      {{ 'product-1' | placeholder_svg_tag }}
+    {% endfor %}
+  </div>
 
-<div class="product-images">
-  {% for image in product.images %}
-    {% render 'image', class: 'product-image', image: image %}
-  {% endfor %}
-</div>
+  <div class="apex-product__details">
+    <span class="apex-product__vendor">
+      {{ product.vendor | escape }}
+    </span>
 
-<div class="product-info">
-  <h1>{{ product.title }}</h1>
-  <p>{{ product.price | money }}</p>
-  <p>{{ product.description }}</p>
-  {% assign min_temp = product.metafields.custom.min_temperature.value %}
-  {% assign max_temp = product.metafields.custom.max_temperature.value %}
+    <h1>{{ product.title | escape }}</h1>
 
-  {% if min_temp != blank and max_temp != blank %}
-    <p class="product-temperature">
-      Recommended temperature: {{ min_temp }}–{{ max_temp }} °C
+    <p class="apex-product__price">
+      {% if product.price_varies %}From {% endif %}
+      {{ product.price | money }}
     </p>
-  {% endif %}
-</div>
 
-<div class="product-form">
-  {% form 'product', product %}
-    {% assign current_variant = product.selected_or_first_available_variant %}
+    <div class="apex-product__description">
+      {{ product.description }}
+    </div>
 
-    <select name="id">
-      {% for variant in product.variants %}
-        <option
-          value="{{ variant.id }}"
-          {% if variant == current_variant %}
-            selected="selected"
-          {% endif %}
+    {% if min_temp != blank and max_temp != blank %}
+      <div class="apex-product__temperature">
+        <span>Recommended temperature</span>
+        <strong>{{ min_temp }}–{{ max_temp }} °C</strong>
+      </div>
+    {% endif %}
+
+    {% form 'product', product %}
+      <div class="apex-product__form">
+        <label for="Variant-{{ section.id }}">
+          Size
+        </label>
+
+        <select
+          id="Variant-{{ section.id }}"
+          name="id"
         >
-          {{ variant.title }} - {{ variant.price | money }}
-        </option>
-      {% endfor %}
-    </select>
+          {% for variant in product.variants %}
+            <option
+              value="{{ variant.id }}"
+              {% if variant == current_variant %}
+                selected
+              {% endif %}
+              {% unless variant.available %}
+                disabled
+              {% endunless %}
+            >
+              {{ variant.title }} - {{ variant.price | money }}
+              {% unless variant.available %} - Sold out{% endunless %}
+            </option>
+          {% endfor %}
+        </select>
 
-    <input type="text" name="quantity" min="1" value="1">
+        <label for="Quantity-{{ section.id }}">
+          Quantity
+        </label>
 
-    <input type="submit" value="Add to cart">
-    {{ form | payment_button }}
-  {% endform %}
-</div>
+        <input
+          id="Quantity-{{ section.id }}"
+          type="number"
+          name="quantity"
+          min="1"
+          value="1"
+          required
+        >
+
+        <button
+          type="submit"
+          class="apex-product__button"
+          {% unless product.available %}disabled{% endunless %}
+        >
+          {% if product.available %}
+            Add to cart
+          {% else %}
+            Sold out
+          {% endif %}
+        </button>
+      </div>
+    {% endform %}
+
+    <p class="apex-product__availability">
+      {% if product.available %}
+        In stock
+      {% else %}
+        Currently unavailable
+      {% endif %}
+    </p>
+  </div>
+</section>
+
+{% stylesheet %}
+  .apex-product {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(24px, 6vw, 96px);
+    align-items: start;
+    padding: 48px 0 80px;
+  }
+
+  .apex-product__gallery {
+    display: grid;
+    gap: 16px;
+  }
+
+  .apex-product__image {
+    background-color: #f5f4f0;
+  }
+
+  .apex-product__image img {
+    width: 100%;
+    height: auto;
+  }
+
+  .apex-product__details {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-top: 16px;
+  }
+
+  .apex-product__vendor {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #626262;
+  }
+
+  .apex-product__details h1 {
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .apex-product__price {
+    font-size: 22px;
+  }
+
+  .apex-product__description {
+    font-size: 16px;
+    line-height: 1.7;
+    color: #444444;
+  }
+
+  .apex-product__temperature {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background-color: #f5f4f0;
+    border-left: 3px solid #747d69;
+    padding: 20px;
+  }
+
+  .apex-product__temperature span {
+    font-size: 13px;
+    color: #626262;
+  }
+
+  .apex-product__temperature strong {
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .apex-product__form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .apex-product__form label {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .apex-product__form select,
+  .apex-product__form input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+    border: 1px solid #d4cabc;
+    background-color: #ffffff;
+    border-radius: 0;
+  }
+
+  .apex-product__button {
+    margin-top: 12px;
+    padding: 18px 24px;
+    background-color: #151515;
+    color: #f5f4f0;
+    border: none;
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .apex-product__button:hover {
+    background-color: #303633;
+  }
+
+  .apex-product__button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .apex-product__availability {
+    font-size: 13px;
+    color: #626262;
+  }
+
+  @media (max-width: 800px) {
+    .apex-product {
+      grid-template-columns: 1fr;
+      gap: 24px;
+      padding: 24px 0 48px;
+    }
+
+    .apex-product__details {
+      padding-top: 0;
+    }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
