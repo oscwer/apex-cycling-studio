@@ -1,41 +1,64 @@
-{% comment %}
-  This section is used in the collection template to render collection page
-  listing all products within a collection.
+<section class="apex-collection">
+  <div class="apex-collection__heading">
+    <h1>{{ collection.title | escape }}</h1>
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
-{% endcomment %}
+    <p>{{ collection.products_count }} products</p>
+  </div>
 
-<h1>{{ collection.title }}</h1>
-
-<div class="collection-products">
   {% paginate collection.products by 20 %}
-    {% for product in collection.products %}
-      <div class="collection-product">
-        {% if product.featured_image %}
-          {% render 'image',
-            class: 'collection-product__image',
-            image: product.featured_image,
-            url: product.url,
-            width: 400,
-            height: 400,
-            crop: 'center'
-          %}
-        {% endif %}
-        <div class="collection-product__content">
-          <p>{{ product.title | escape | link_to: product.url }}</p>
-          <p>{{ product.price | money }}</p>
-        </div>
-      </div>
-    {% endfor %}
+    <div class="apex-collection__grid">
+      {% for product in collection.products %}
+        {% render 'product-card', product: product %}
+      {% else %}
+        <p>No products found.</p>
+      {% endfor %}
+    </div>
 
-    {{ paginate | default_pagination }}
+    {% if paginate.pages > 1 %}
+      <div class="apex-collection__pagination">
+        {{ paginate | default_pagination }}
+      </div>
+    {% endif %}
   {% endpaginate %}
-</div>
+</section>
 
 {% stylesheet %}
-  .collection-products {
+  .apex-collection {
+    padding: 48px 0 80px;
+  }
+
+  .apex-collection__heading {
+    margin-bottom: 32px;
+  }
+
+  .apex-collection__heading h1 {
+    font-size: clamp(32px, 4vw, 56px);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .apex-collection__heading p {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #626262;
+  }
+
+  .apex-collection__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+
+  .apex-collection__pagination {
+    margin-top: 40px;
+    text-align: center;
+  }
+
+  @media (max-width: 800px) {
+    .apex-collection__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 12px;
+    }
   }
 {% endstylesheet %}
 
