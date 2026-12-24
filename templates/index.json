@@ -27,10 +27,16 @@
         "collection": "ride-kit",
         "products_to_show": 3
       }
+    },
+    "ride_kit_finder_fVrgmX": {
+      "type": "ride-kit-finder",
+      "name": "Ride Kit Finder",
+      "settings": {}
     }
   },
   "order": [
     "main",
-    "apex_featured_collection_Vxt3yb"
+    "apex_featured_collection_Vxt3yb",
+    "ride_kit_finder_fVrgmX"
   ]
 }

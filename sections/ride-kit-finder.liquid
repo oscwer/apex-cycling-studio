@@ -1,0 +1,90 @@
+{% assign ride_collection = collections['ride-kit'] %}
+
+<section id="ride-kit-finder" class="ride-kit-finder">
+  <div class="ride-kit-finder__heading">
+    <span>APEX Riding Essentials</span>
+    <h2>Find your ride kit.</h2>
+    <p>Dress for the conditions, not the season.</p>
+  </div>
+
+  <div class="ride-kit-finder__grid">
+    {% for product in ride_collection.products %}
+      <div
+        data-ride-kit-product
+        data-min-temp="{{ product.metafields.custom.min_temperature.value | escape }}"
+        data-max-temp="{{ product.metafields.custom.max_temperature.value | escape }}"
+        data-ride-type="{{ product.metafields.custom.ride_type.value | escape }}"
+        data-available="{{ product.available }}"
+      >
+        {% render 'product-card', product: product %}
+      </div>
+    {% else %}
+      <p>No products available.</p>
+    {% endfor %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .ride-kit-finder {
+    padding: 64px 0 80px;
+    border-top: 1px solid #d4cabc;
+  }
+
+  .ride-kit-finder__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .ride-kit-finder__heading span {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: #626262;
+  }
+
+  .ride-kit-finder__heading h2 {
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .ride-kit-finder__heading p {
+    color: #626262;
+    line-height: 1.6;
+  }
+
+  .ride-kit-finder__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+
+  @media (max-width: 800px) {
+    .ride-kit-finder {
+      padding: 40px 0;
+    }
+
+    .ride-kit-finder__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 12px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Ride Kit Finder",
+  "settings": [],
+  "limit": 1,
+  "enabled_on": {
+    "templates": ["index"]
+  },
+  "presets": [
+    {
+      "name": "Ride Kit Finder"
+    }
+  ]
+}
+{% endschema %}
