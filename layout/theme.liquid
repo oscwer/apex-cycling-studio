@@ -11,6 +11,13 @@
     {% render 'meta-tags' %}
 
     {{ content_for_header }}
+
+    {% if template.name == 'index' %}
+      <script
+        type="module"
+        src="{{ 'ride-kit-finder.js' | asset_url }}"
+      ></script>
+    {% endif %}
   </head>
 
   <body>

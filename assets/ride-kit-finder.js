@@ -49,9 +49,11 @@ function getRecommendations(products, temperature, rideType) {
 function initRideKitFinder() {
   const section = document.querySelector("#ride-kit-finder");
 
-  if (!section) {
+  if (!section || section.dataset.initialized === "true") {
     return;
   }
+
+  section.dataset.initialized = "true";
 
   const products = getRideProducts(section);
 
@@ -110,3 +112,9 @@ function initRideKitFinder() {
 }
 
 initRideKitFinder();
+
+document.addEventListener("shopify:section:load", (event) => {
+  if (event.target.querySelector("#ride-kit-finder")) {
+    initRideKitFinder();
+  }
+});
