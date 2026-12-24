@@ -45,3 +45,68 @@ function getRecommendations(products, temperature, rideType) {
     );
   });
 }
+
+function initRideKitFinder() {
+  const section = document.querySelector("#ride-kit-finder");
+
+  if (!section) {
+    return;
+  }
+
+  const products = getRideProducts(section);
+
+  const temperatureInput = section.querySelector(
+    "[data-temperature-input]"
+  );
+
+  const temperatureValue = section.querySelector(
+    "[data-temperature-value]"
+  );
+
+  const rideTypeInput = section.querySelector(
+    "[data-ride-type-input]"
+  );
+
+  const status = section.querySelector(
+    "[data-recommendation-status]"
+  );
+
+  function updateRecommendations() {
+    const temperature = Number(temperatureInput.value);
+    const rideType = rideTypeInput.value;
+
+    const recommendations = getRecommendations(
+      products,
+      temperature,
+      rideType
+    );
+
+    temperatureValue.textContent = `${temperature} °C`;
+
+    products.forEach((product) => {
+      product.element.hidden = !recommendations.includes(product);
+    });
+
+    if (recommendations.length === 0) {
+      status.textContent =
+        "No products match your selected conditions. Try a different temperature or ride type.";
+    } else {
+      status.textContent =
+        `${recommendations.length} recommended ${recommendations.length === 1 ? "product" : "products"}`;
+    }
+  }
+
+  temperatureInput.addEventListener(
+    "input",
+    updateRecommendations
+  );
+
+  rideTypeInput.addEventListener(
+    "change",
+    updateRecommendations
+  );
+
+  updateRecommendations();
+}
+
+initRideKitFinder();

@@ -7,6 +7,42 @@
     <p>Dress for the conditions, not the season.</p>
   </div>
 
+  <div class="ride-kit-finder__controls">
+    <div class="ride-kit-finder__field">
+        <label for="RideTemperature">
+        Expected temperature:
+        <strong data-temperature-value>15 °C</strong>
+        </label>
+
+        <input
+        id="RideTemperature"
+        type="range"
+        min="-20"
+        max="50"
+        step="1"
+        value="15"
+        data-temperature-input
+        >
+    </div>
+
+    <div class="ride-kit-finder__field">
+        <label for="RideType">
+        Ride type
+        </label>
+
+        <select id="RideType" data-ride-type-input>
+        <option value="endurance">Endurance</option>
+        <option value="race">Race</option>
+        </select>
+    </div>
+</div>
+
+<p
+  class="ride-kit-finder__status"
+  data-recommendation-status
+  role="status"
+></p>
+
   <div class="ride-kit-finder__grid">
     {% for product in ride_collection.products %}
       <div
@@ -65,6 +101,60 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 32px 24px;
   }
+
+  .ride-kit-finder__controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+    padding: 28px;
+    margin-bottom: 32px;
+    background-color: #f5f4f0;
+    }
+
+    .ride-kit-finder__field {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    }
+
+    .ride-kit-finder__field label {
+    font-size: 14px;
+    font-weight: 500;
+    }
+
+    .ride-kit-finder__field input[type="range"] {
+    width: 100%;
+    accent-color: #747d69;
+    cursor: pointer;
+    }
+
+    .ride-kit-finder__field select {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+    border: 1px solid #d4cabc;
+    border-radius: 0;
+    background-color: #ffffff;
+    }
+
+    .ride-kit-finder__status {
+    margin-bottom: 24px;
+    font-size: 14px;
+    color: #626262;
+    }
+
+    .ride-kit-finder [data-ride-kit-product][hidden] {
+    display: none;
+    }
+
+    @media (max-width: 800px) {
+    .ride-kit-finder__controls {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 20px;
+    }
+    }
 
   @media (max-width: 800px) {
     .ride-kit-finder {
