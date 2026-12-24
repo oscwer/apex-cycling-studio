@@ -16,7 +16,7 @@ at Medieinstitutet, Fullstack Developer (FSU25D).
 - Product and collection management through Shopify Admin
 - Responsive storefront
 - Ride Kit Finder – an interactive product recommendation
-  tool based on temperature and ride intensity
+  tool based on temperature and ride type
 - Google Analytics 4 integration through Google Tag Manager
 
 ## Tech stack
@@ -57,6 +57,7 @@ https://apex-cycling-studio.myshopify.com/
 ## Documentation
 
 - [Product data model](docs/product-data.md)
+- [Ride Kit Finder](docs/ride-kit-finder.md)
 
 ## Credits
 
